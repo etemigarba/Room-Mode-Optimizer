@@ -1,0 +1,131 @@
+/*
+ * Room Mode Optimizer - Gradle Build Configuration
+ * Copyright (c) 2005-2015 Ethereal Multimedia Technology Ltd.
+ * 
+ * Build with: ./gradlew build
+ * Run with: java -jar build/libs/RoomModeOptimizer-3.0.0.jar
+ */
+
+plugins {
+    id 'application'
+    id 'java'
+    id 'distribution'
+}
+
+group = 'com.etherealmultimedia'
+version = '3.0.0'
+
+// Java version compatibility
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Application configuration
+application {
+    mainClass = 'RoomModeOptimizer'
+    applicationName = 'RoomModeOptimizer'
+}
+
+// Main JAR manifest
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'RoomModeOptimizer',
+            'Implementation-Title': 'Room Mode Optimizer',
+            'Implementation-Version': version,
+            'Implementation-Vendor': 'Ethereal Multimedia Technology Ltd.',
+            'Implementation-URL': 'https://github.com/etemigarba/Room-Mode-Optimizer',
+            'Built-By': System.getProperty('user.name'),
+            'Built-Date': new Date().format('yyyy-MM-dd'),
+            'Built-JDK': System.getProperty('java.version'),
+            'Class-Path': configurations.runtimeClasspath.files.collect { "lib/$it.name" }.join(' ')
+        )
+    }
+    
+    // Include resources in JAR
+    from(sourceSets.main.resources) {
+        into '.'
+    }
+    
+    // Exclude build artifacts
+    exclude '**/*.class'
+    exclude '**/*.java'
+}
+
+// Distribution: includes all runtime dependencies in lib/
+distributions {
+    main {
+        distributionBaseName = "RoomModeOptimizer-${version}"
+        contents {
+            from('build/libs') {
+                include "RoomModeOptimizer-${version}.jar"
+                rename { "RoomModeOptimizer-${version}.jar" }
+            }
+            // Include license and readme
+            from('.') {
+                include 'LICENSE', 'LICENSE.md', 'README.md', 'CHANGELOG.md'
+            }
+        }
+    }
+}
+
+// Javadoc configuration
+javadoc {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docencoding = 'UTF-8'
+    options.author = true
+    options.version = true
+    options.windowTitle = 'Room Mode Optimizer v3.0 - API Documentation'
+    options.docTitle = 'Room Mode Optimizer'
+    options.footer = 'Copyright © 2005-2015 Ethereal Multimedia Technology Ltd. All rights reserved.'
+    options.header = 'Room Mode Optimizer v3.0'
+    options.bottom = '<a href="https://github.com/etemigarba/Room-Mode-Optimizer">GitHub Repository</a>'
+    
+    // Include source files
+    source = sourceSets.main.allJava
+    
+    // Exclude internal classes if needed
+    exclude '**/RoomModeOptimizer\$*.java'
+}
+
+// Compiler settings
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:unchecked' << '-Xlint:deprecation'
+}
+
+// Clean task enhancement
+clean {
+    delete 'build', '.gradle'
+}
+
+// Check task (build + javadoc)
+check.dependsOn javadoc
+
+// Build task dependencies
+tasks.named('jar') {
+    dependsOn processResources
+}
+
+// Print build info
+tasks.named('build').doLast {
+    println ''
+    println '╔═══════════════════════════════════════════════╗'
+    println '║  Room Mode Optimizer v' + version + ' - Build Complete  ║'
+    println '╠═══════════════════════════════════════════════╣'
+    println '║  JAR: build/libs/RoomModeOptimizer-' + version + '.jar  ║'
+    println '║  Run: java -jar build/libs/RoomModeOptimizer-' + version + '.jar  ║'
+    println '║  Dist: build/distributions/RoomModeOptimizer-' + version + '.zip  ║'
+    println '║  Javadoc: build/docs/javadoc/                ║'
+    println '╚═══════════════════════════════════════════════╝'
+    println ''
+}
