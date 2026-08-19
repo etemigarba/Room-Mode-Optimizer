@@ -23,16 +23,6 @@ Room Mode Optimizer calculates the first **20+ axial modes** for any rectangular
 | **HTML Help System** | Full-screen documentation with screenshots |
 | **Cross-platform** | Runs on Windows, macOS, Linux (Java 8+) |
 
-## 📸 Screenshots
-
-### Main Interface
-![Main UI](docs/screenshots/main-ui.png)
-*Room dimensions input, axial modes table, optimized dimensions, and real-time graph*
-
-### Help Documentation
-![Help System](docs/screenshots/help-system.png)
-*Full-screen HTML help with acoustic theory and usage guide*
-
 ## 🚀 Installation
 
 ### Prerequisites
